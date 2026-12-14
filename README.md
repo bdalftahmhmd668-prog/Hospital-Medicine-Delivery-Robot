@@ -19,7 +19,7 @@ A Logic Programming project implemented in **SWI-Prolog** using **Breadth-First 
 - `planner.pl` - Unified `transition/3` and BFS `plan/2` with visited list.
 - `main.pl` - Integrated loader and `demo/0` CLI runner.
 - `gui.pl` - Interactive XPCE desktop interface (`start_gui/0`).
-- `test_*.pl` - Automated PLUnit test suites for each module.
+- `test_*.pl` - Automated PLUnit test suites for each module..
 
 ## 3. Running the Application
 
