@@ -1,0 +1,12 @@
+name: Prolog tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y swi-prolog-nox
+      - run: swipl -g "[test_world,test_movement,test_medicine,test_planner],run_tests" -t halt

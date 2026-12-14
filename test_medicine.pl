@@ -28,16 +28,18 @@ test(goal_condition) :-
 
 test(drop_and_goal_follow_selected_target) :-
     gensym(patient_room_test_, Room),
-    add_patient_room(Room),
-    setup_call_cleanup(
+    snapshot((
+        add_patient_room(Room),
         set_target_room(Room),
-        ( drop_medicine(state(Room, carried), state(Room, Room)),
-          goal(state(Room, Room)),
-          \+ drop_medicine(state(patient_room_3, carried), _)
-        ),
-        set_target_room(patient_room_3)).
+        drop_medicine(state(Room, carried), state(Room, Room)),
+        goal(state(Room, Room)),
+        \+ drop_medicine(state(patient_room_3, carried), _)
+    )).
 
 test(corridor_cannot_be_selected_as_target, [fail]) :-
     set_target_room(corridor).
+
+test(drop_without_carrying_fails, [fail]) :-
+    drop_medicine(state(patient_room_3, pharmacy), _).
 
 :- end_tests(medicine).

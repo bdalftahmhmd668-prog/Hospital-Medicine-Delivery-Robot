@@ -1,47 +1,39 @@
-# report
+# Hospital Medicine Delivery Robot
 
-# Project Report: Hospital Medicine Delivery Robot
+The objective is to deliver one dose to patient_room_3, with optional alternate targets. The pharmacy connects to Main (corridor). Main branches to North and South. North serves rooms 1 and 2 and leads to East. East serves the ICU and room 3. South serves rooms 3 and 4. Each link is bidirectional.
 
-## 1. Problem Scenario & World Map
+## Actions and goal
 
-The robot transports medicine from the pharmacy through the corridor to a patient room. Patient rooms can be added at runtime; each new room connects to the corridor:
+state(RobotPlace, MedicinePlace) has 10 possible robot positions and 7 possible dose values on the open map. The dose can be at the pharmacy, carried, or in any of five patient rooms. A move requires an open adjacent link and leaves the second value unchanged. Pickup requires co-location at a valid dose location and changes it to carried. Drop requires carriage in the selected target room and leaves the dose there. A goal state requires a recognized robot position and the dose at the target, even if the robot has since left.
 
-`[pharmacy] <---> [corridor] <---> [patient_room_3]`
+## Search
 
-- **State Representation:** `state(RobotPlace, MedicinePlace)` where `RobotPlace` is any registered location and `MedicinePlace` is `pharmacy`, `carried`, or a registered patient room. Medicine cannot be placed in the corridor.
-- **Goal State:** `goal(state(_, TargetRoom))`, where `TargetRoom` is the currently selected delivery room (default: `patient_room_3`).
-- **Dynamic Rooms:** `add_patient_room/1` registers a patient room, adds it as a valid medicine location, and connects it to the corridor.
+The shared transition/3 rules generate successors and replay the returned plan. Each action costs one. BFS queues new states behind pending ones and marks them when discovered. DFS places successors first and skips states already expanded when they reappear. Each search tracks the whole state. The planner returns an empty list for a goal at the start and fails cleanly for unreachable goals. The GUI invalidates old plans when the map changes.
 
-## 2. Action Specifications (Preconditions & Effects)
+| Closed corridors | Search | Steps | Expanded | Unique discovered |
+|---|---|---:|---:|---:|
+| None | BFS | 5 | 20 | 21 |
+| None | DFS | 6 | 20 | 21 |
+| South | Both | 6 | 16 | 17 |
+| South and North | Both | No path | 4 | 4 |
 
-1. `move(From, To, state(From, Med), state(To, Med))`: Requires `valid_state/1` and `connected(From, To)`. Updates robot location while preserving medicine status.
-2. `pick_up_medicine(state(Room, Room), state(Room, carried))`: Requires the robot and the medicine to be in the same valid medicine location (`pharmacy` or any patient room, never `carried`). Transitions medicine to `carried`. This allows the planner to start from any valid state, including medicine left in a different patient room.
-3. `drop_medicine(state(Room, carried), state(Room, Room))`: Requires the robot to be at the selected target room while carrying medicine. Satisfies `goal/1`.
+DFS follows North first in the supplied edge order. BFS finds the shortest open route through South. These observations do not imply DFS always returns a longer route. Expansion counts exclude the terminal goal. The map and target stay fixed during each search.
 
-## 3. Search Strategy (BFS with Visited Tracking)
+## Three sample queries
 
-`plan/2` validates the initial state and runs Breadth-First Search (`bfs/3`) over a FIFO queue of `[State, ReversedActionPath]` pairs. Because every transition has unit cost and visited states are recorded in `Visited`, BFS guarantees termination without cycles and returns a shortest action sequence.
+With the default target, all end at state(patient_room_3,patient_room_3) and pass goal/1 after replay.
 
-## 4. Demonstration Query Results
+1. plan(state(pharmacy,pharmacy), P). Pick up, move to Main, South and room 3, then deliver (5).
+2. plan(state(corridor,pharmacy), P). Return to the pharmacy and follow the first route (6).
+3. plan(state(corridor,carried), P). Go through South to room 3 and deliver (3).
 
-1. **Query 1:** `?- plan(state(pharmacy, pharmacy), Plan).`
-    - **Plan:** `[pick_up_medicine, move(pharmacy, corridor), move(corridor, patient_room_3), drop_medicine]`
-    - **Replayed Final State:** `state(patient_room_3, patient_room_3)` (`goal/1` = true)
-2. **Query 2:** `?- plan(state(corridor, pharmacy), Plan).`
-    - **Plan:** `[move(corridor, pharmacy), pick_up_medicine, move(pharmacy, corridor), move(corridor, patient_room_3), drop_medicine]`
-    - **Replayed Final State:** `state(patient_room_3, patient_room_3)` (`goal/1` = true)
-3. **Query 3:** `?- plan(state(corridor, carried), Plan).`
-    - **Plan:** `[move(corridor, patient_room_3), drop_medicine]`
-    - **Replayed Final State:** `state(patient_room_3, patient_room_3)` (`goal/1` = true)
-4. **Already at Goal:** `?- plan(state(patient_room_3, patient_room_3), []).` succeeds with empty plan `[]`.
-5. **Medicine in another room:** after `add_patient_room(icu_1)` and `set_target_room(icu_1)`, `?- plan(state(patient_room_3, patient_room_3), Plan).` gives `[pick_up_medicine, move(patient_room_3, corridor), move(corridor, icu_1), drop_medicine]`.
-6. **Invalid Input:** `?- plan(state(unknown_ward, pharmacy), _).` fails cleanly.
+![Detour during step three](GUI.png)
 
-## 5. Team Work Allocation
+## Verification and responsibilities
 
-- **Member 1 (Integration & Documentation):** Authored `main.pl`, `README.md`, and `report.md`; integrated all modules and verified end-to-end execution.
-- **Member 2 (World & State):** Authored `world.pl` and `test_world.pl`; modeled hospital topology and state constraints.
-- **Member 3 (Movement & Replay):** Authored `movement.pl` and `test_movement.pl`; implemented bidirectional `move/4` and plan verifier `execute_plan/3`.
-- **Member 4 (Medicine & Goal):** Authored `medicine.pl` and `test_medicine.pl`; implemented pickup/delivery rules and `goal/1`.
-- **Member 5 (BFS Planner):** Authored `planner.pl` and `test_planner.pl`; built `transition/3` and cycle-free BFS `plan/2`.
-- **Member 6 (XPCE GUI & Slides):** Authored `gui.pl` and `test_gui.md`; built interactive state selector, plan viewer, invalid-input handler, and presentation verification notes.
+The 39 PLUnit tests include a cross-check of 70 starts against five targets. An independent enumeration of simple physical paths determines the expected minimum length. Every BFS plan matches it, and both algorithms reach the goal in these 350 open-map cases. Other tests exercise closures, invalid input, room addition and transfers.
+
+Members 1 to 6 cover integration and documentation, world topology, movement and replay, medicine and goal, search and metrics, and GUI and presentation respectively. Sources include the course guide, Project Ideas section 1.2 and the robot planning handout.
+
+## MediRoute interface
+The local browser client draws a moving robot over a fixed perspective floor plan. server.pl sends verified transitions and statistics from Prolog. The offline demonstration replays precomputed Prolog results. Dynamic room and link edits require the local server. The original XPCE interface remains available.

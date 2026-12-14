@@ -3,6 +3,7 @@
 
 :- module(movement, [
     move/4,
+    transition/3,
     execute_plan/3
 ]).
 
@@ -22,13 +23,13 @@ execute_plan(State, [], State) :-
     valid_state(State).
 
 execute_plan(State, [Action | Rest], FinalState) :-
-    apply_action(Action, State, NextState),
+    transition(State, Action, NextState),
     execute_plan(NextState, Rest, FinalState).
 
 % Internal dispatcher linking action terms to their transition predicates
-apply_action(move(From, To), State, NextState) :-
+transition(State, move(From, To), NextState) :-
     move(From, To, State, NextState).
-apply_action(pick_up_medicine, State, NextState) :-
-    medicine:pick_up_medicine(State, NextState).
-apply_action(drop_medicine, State, NextState) :-
-    medicine:drop_medicine(State, NextState).
+transition(State, pick_up_medicine, NextState) :-
+    pick_up_medicine(State, NextState).
+transition(State, drop_medicine, NextState) :-
+    drop_medicine(State, NextState).

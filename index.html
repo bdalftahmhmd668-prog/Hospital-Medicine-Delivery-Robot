@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MediRoute • Hospital simulator</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="logo">✚</div><strong>MediRoute</strong><span>Hospital simulator</span><small id="system">Connecting</small><button id="theme" title="Switch theme">☼　☾</button></header>
+<main><section>
+<div class="top"><h1>Ground floor</h1><b id="status">Ready</b><div class="spacer"></div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>
+<div id="viewport"><svg id="map" viewBox="0 0 1536 1024" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="shell" x2="0.9" y2="0.3"><stop stop-color="#fff"/><stop offset=".52" stop-color="#ecf5ff"/><stop offset="1" stop-color="#86a0b8"/></linearGradient>
+<pattern id="stripe" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="28" height="28" fill="#c42832"/><rect width="11" height="28" fill="#fff4e2"/></pattern></defs>
+<image href="floor.png" width="1536" height="1024"/>
+<g id="roads"></g><g id="labels"></g><g id="walls"></g>
+<g id="bot"><ellipse cy="2" rx="55" ry="15" fill="#30ffac" opacity=".65" style="filter:blur(9px)"/><ellipse rx="49" ry="12" fill="#0b1020" opacity=".6"/>
+<g stroke="#0b1825" stroke-width="4"><rect x="-40" y="-55" width="80" height="55" rx="19" fill="url(#shell)"/><rect x="-45" y="-24" width="19" height="29" rx="9" fill="#283746"/><rect x="25" y="-24" width="19" height="29" rx="9" fill="#283746"/><rect x="-43" y="-114" rx="30" width="86" height="66" fill="url(#shell)"/><rect x="-31" y="-99" rx="17" width="66" height="40" fill="#112036"/></g>
+<path d="M-17 -75q5 -19 12 0M12 -75q6 -19 12 0" fill="none" stroke="#68fafa" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #27cdfa)"/>
+<path d="M0 -39v23m-12 -12h24" stroke="#008b79" stroke-width="8"/>
+<g id="parcel"><path d="M7 -37l35 -8 18 8v31L25 0 7 -8Z" fill="#deb987" stroke="#62462f" stroke-width="2"/><path d="M25 0v-30l35 -7v31Z" fill="#ffe1b4"/><path d="M42 -27v18m-9 -9h18" stroke="#00876c" stroke-width="6"/></g></g></svg></div>
+<div class="legend"><i></i>Route <i></i>Closed <i></i>Target <span id="hint">Drag map to pan</span></div>
+<div class="controls"><button id="play" aria-label="Play or pause">▶</button><button id="next" aria-label="Next step">▶|</button><button id="reset" title="Restart route">↻</button><progress max="1" value="0"></progress><span id="step">Step 0 of 0</span><select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+</section><aside><h2>Delivery setup</h2>
+<label>Robot location<select id="robot"></select></label><label>Medicine location<select id="dose"></select></label><label>Target room<select id="target"></select></label>
+<label>Search algorithm<span class="seg"><button class="active" id="bfs">BFS</button><button id="dfs">DFS</button></span></label>
+<button class="wide active" id="compute">↝　Compute route</button>
+<button class="wide" id="edit">✎　Edit map</button>
+<hr><h2>Search metrics</h2><div class="stats"><div><strong id="count">–</strong>Actions</div><div><strong id="expanded">–</strong>Expanded</div><div><strong id="visited">–</strong>Visited</div></div>
+<hr><h2>Execution log<button id="save" disabled>↓ Export</button></h2><div id="log"></div><p id="note" role="status"></p></aside></main>
+<dialog id="modal"><h2>Map controls<button id="close">✕</button></h2><p id="info"></p>
+<label>Corridor<select id="wing"></select></label><button id="block" class="wide active"></button>
+<div id="custom"><hr><label>From<select id="from"></select></label><label>To<select id="to"></select></label><button class="wide" id="link"></button>
+<hr><label>New room<input placeholder="ward_5" maxlength="12" id="name"></label><button class="wide" id="add">Add room at Main</button></div>
+<button class="wide" id="clear">Restore original map</button></dialog>
+<script src="examples.js"></script><script src="app.js"></script></html>

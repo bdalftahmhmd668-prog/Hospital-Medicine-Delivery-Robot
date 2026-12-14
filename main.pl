@@ -1,34 +1,19 @@
-% main.pl
-% Member 1: Integration entry point and CLI demonstration runner
-
 :- use_module(world).
-:- use_module(movement).
 :- use_module(medicine).
+:- use_module(movement).
 :- use_module(planner).
 
-% Run all required demonstration queries and verify final states via execute_plan/3
 demo :-
-    set_target_room(patient_room_3),
-    writeln('=== Hospital Medicine Delivery Robot - CLI Demo ==='),
-    run_demo_case(state(pharmacy, pharmacy)),
-    run_demo_case(state(corridor, pharmacy)),
-    run_demo_case(state(corridor, carried)),
-    run_demo_case(state(patient_room_3, patient_room_3)),
-    writeln('--- Testing Invalid State Rejection ---'),
-    (   plan(state(kitchen, pharmacy),_)
-    ->  writeln('ERROR: Invalid state accepted!')
-    ;   writeln('OK: state(kitchen, pharmacy) properly rejected.')
-    ).
+    snapshot((reset_map,set_target_room(patient_room_3),
+        forall(member(S,[state(pharmacy,pharmacy),state(corridor,pharmacy),
+                         state(corridor,carried)]), show(bfs,S)),
+        show(dfs,state(pharmacy,pharmacy)),
+        block(corridor_south), writeln('South closed'), show(bfs,state(pharmacy,pharmacy)),
+        block(corridor_north), writeln('Both wings closed'), show(bfs,state(pharmacy,pharmacy)))).
 
-run_demo_case(InitState) :-
-    format('~nInitial State : ~w~n', [InitState]),
-    (   plan(InitState, Plan)
-    ->  format('Shortest Plan : ~w~n', [Plan]),
-        execute_plan(InitState, Plan, FinalState),
-        format('Final State   : ~w~n', [FinalState]),
-        (   goal(FinalState)
-        ->  writeln('Goal Verified : YES')
-        ;   writeln('Goal Verified : NO')
-        )
-    ;   writeln('Result        : Invalid initial state or no plan found.')
-    ).
+show(M,S) :-
+    search(M,S,Result,stats(E,V,T)),
+    format('~w ~w  expanded=~d visited=~d cpu_ms=~3f~n',[M,S,E,V,T]),
+    ( Result=found(P) -> execute_plan(S,P,F), goal(F), length(P,N),
+      format('~d actions ~w~nVerified ~w~n',[N,P,F])
+    ; writeln(Result) ).

@@ -1,16 +1,17 @@
-# GUI Verification & Test Log (`gui.pl`)
+# XPCE verification on Windows
 
-## Test Environment
-- **Runtime:** SWI-Prolog 9.x with XPCE (`library(pce)`)
-- **Launch Command:** `swipl -s gui.pl -g start_gui -t halt`
+| Exercise | Result |
+|---|---|
+| Compute and play the default route with the timer | Verified in 5 actions |
+| Pause and advance manually | Step index and robot position advance |
+| Export a completed plan | Timestamped entry written with steps and verified state |
+| Block South | Six actions via North and East |
+| Block North as well | No active plan |
+| Restore and connect pharmacy to room 3 | Three actions |
+| Close and reopen the new link | Both operations succeed |
+| Add ward_5, select it, reset, restore map | Room added then removed on restore |
 
-## Test Cases Executed
+For a visual check use the XPCE route map, captured at step 3 of the six-action detour. The GUI test is separate from the headless CI suite.
 
-| Test Case | Robot Location | Medicine Location | Target Room | Expected GUI Status | Expected Actions Displayed | Matches CLI? |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TC-01 (Demo 1)** | `pharmacy` | `pharmacy` | `patient_room_3` | Shortest Plan Found & Verified | `pick_up_medicine`, `move(pharmacy, corridor)`, `move(corridor, patient_room_3)`, `drop_medicine` | Yes |
-| **TC-02 (Demo 2)** | `corridor` | `pharmacy` | `patient_room_3` | Shortest Plan Found & Verified | `move(corridor, pharmacy)`, `pick_up_medicine`, `move(pharmacy, corridor)`, `move(corridor, patient_room_3)`, `drop_medicine` | Yes |
-| **TC-03 (Demo 3)** | `corridor` | `carried` | `patient_room_3` | Shortest Plan Found & Verified | `move(corridor, patient_room_3)`, `drop_medicine` | Yes |
-| **TC-04 (At Goal)** | `patient_room_3` | `patient_room_3` | `patient_room_3` | Shortest Plan Found & Verified | `(No actions needed - already at goal state)` | Yes |
-| **TC-05 (Add Room)** | `pharmacy` | `pharmacy` | Add `icu_1` | Room added and appears in all three menus | N/A | Yes |
-| **TC-06 (Dynamic Target)** | `pharmacy` | `pharmacy` | `icu_1` | Shortest Plan Found & Verified | `pick_up_medicine`, `move(pharmacy, corridor)`, `move(corridor, icu_1)`, `drop_medicine` | Yes |
+## MediRoute
+The offline file passed playback, pause, step, speed change, export, search comparison, detour and no-route checks. Browser requests passed through SWI-Prolog's HTTP dispatcher using an in-memory browser adapter and file streams, since local network access was restricted during testing. The new room took four actions, then three with a direct link, then four after link closure. GUI.png shows this browser interface. The local server could bind, but native browser-to-server loopback remains to be checked on the presentation machine.
